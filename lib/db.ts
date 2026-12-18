@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import postgres from "postgres";
-import { CHURCHES, requireChurch, type Church } from "@/lib/churches";
+import { CHURCHES, parseChurch, requireChurch, type Church } from "@/lib/churches";
 import { normalizeCode } from "@/lib/codes";
 import { sampleAttendees } from "@/lib/sample";
 import type {
@@ -60,7 +60,7 @@ function toPerson(attendee: Attendee): Person {
 }
 
 function storedChurch(value: string): Church | "" {
-  return (CHURCHES as readonly string[]).includes(value) ? (value as Church) : "";
+  return parseChurch(value) ?? "";
 }
 
 function databaseUrl() {
@@ -149,9 +149,9 @@ async function backfillChurches(sql: Query) {
   `;
   if ((blank[0]?.count ?? 0) === 0) return;
   const known: Record<string, Church> = {
-    "Rowan Blake": "DMTC",
-    "Mina Cho": "CMTC",
-    "Noor El-Sayed": "STMTC",
+    "Rowan Blake": "Detroit Mar Thoma Church (Southfield, MI)",
+    "Mina Cho": "Chicago Mar Thoma Church (Des Plaines, IL)",
+    "Noor El-Sayed": "St. Thomas Mar Thoma Church of Chicago (Lombard, IL)",
   };
   for (const person of sampleAttendees) known[person.name] = person.church;
   for (const [name, church] of Object.entries(known)) {
@@ -460,11 +460,16 @@ async function churchProgress(sql: Query, youId: number | null): Promise<ChurchP
   const counts = await sql<{ church: string; headcount: number }[]>`
     SELECT church, COUNT(*)::int AS headcount FROM attendees GROUP BY church
   `;
-  const headcounts = new Map(counts.map((row) => [row.church, Number(row.headcount)]));
-  const metByChurch = new Map<string, number>();
+  const headcounts = new Map<Church, number>();
+  for (const row of counts) {
+    const church = storedChurch(row.church);
+    if (!church) continue;
+    headcounts.set(church, (headcounts.get(church) ?? 0) + Number(row.headcount));
+  }
+  const metByChurch = new Map<Church, number>();
 
   const self = await sql<{ church: string }[]>`SELECT church FROM attendees WHERE id = ${youId}`;
-  const viewerChurch = self[0]?.church ?? "";
+  const viewerChurch = storedChurch(self[0]?.church ?? "");
   const mets = await sql<{ church: string; met: number }[]>`
     SELECT o.church AS church, COUNT(*)::int AS met
     FROM meetings m
@@ -475,19 +480,26 @@ async function churchProgress(sql: Query, youId: number | null): Promise<ChurchP
     WHERE m.scanner_id = ${youId} OR m.scanned_id = ${youId}
     GROUP BY o.church
   `;
-  for (const row of mets) metByChurch.set(row.church, Number(row.met));
+  for (const row of mets) {
+    const church = storedChurch(row.church);
+    if (!church) continue;
+    metByChurch.set(church, (metByChurch.get(church) ?? 0) + Number(row.met));
+  }
 
-  return CHURCHES.map((church) => {
+  return CHURCHES.flatMap((church) => {
     const headcount = headcounts.get(church) ?? 0;
+    if (headcount === 0) return [];
     const yours = viewerChurch === church;
     const pool = Math.max(0, headcount - (yours ? 1 : 0));
-    return {
-      church,
-      met: Math.min(metByChurch.get(church) ?? 0, pool),
-      pool,
-      headcount,
-      yours,
-    };
+    return [
+      {
+        church,
+        met: Math.min(metByChurch.get(church) ?? 0, pool),
+        pool,
+        headcount,
+        yours,
+      },
+    ];
   });
 }
 

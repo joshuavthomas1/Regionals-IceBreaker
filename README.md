@@ -29,7 +29,7 @@ That address stays up when your laptop is off. A free Supabase project goes to s
 
 On the badge desk:
 
-1. Add people one at a time, or import a CSV with the header `name,fun_fact,church`. Church is `DMTC`, `CMTC`, or `STMTC`. Name and church are required. A template is linked on the page.
+1. Add people one at a time, or import a CSV with the header `name,fun_fact,church`. Church is the home parish name from the registration form. Name and church are required. A template is linked on the page.
 2. Or load the sample attendees for a dry run.
 3. Run `npm run share`, or paste a public address you already have into Settings. QR codes use that link. The print page warns you if they still point at this computer.
 4. Open Print and use the browser print dialog to save a PDF for name tags. Each person also has a PNG download.
@@ -39,7 +39,7 @@ On the badge desk:
 1. Check in once on their phone with the short code under their QR, or by scanning their own badge.
 2. Scan other people's badges with the phone camera. The QR is a normal link, so no app install is needed.
 3. The first scan of a pair counts for both people. Scanning yourself does nothing. Scanning the same person again does not add another point.
-4. The board on the home page refreshes every few seconds. A score is people met over everyone else on the list. Your own church leaves you out of its denominator, and the three church denominators add up to your overall total.
+4. The board on the home page refreshes every few seconds. A score is people met over everyone else on the list. Your own church leaves you out of its denominator, and the other church denominators add up to your overall total.
 
 The in-page camera needs HTTPS, or localhost. Printed QR codes work from the phone's camera either way.
 

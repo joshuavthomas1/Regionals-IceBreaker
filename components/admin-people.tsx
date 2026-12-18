@@ -70,7 +70,7 @@ export function AdminPeople({ attendees }: { attendees: Attendee[] }) {
       <section className="rounded-2xl border border-border bg-card p-4">
         <h2 className="font-display text-2xl tracking-tight">Import a CSV</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Columns: name, fun_fact, church. Church is DMTC, CMTC, or STMTC. Name and church are required.
+          Columns: name, fun_fact, church. Church is the home parish name from the registration form. Name and church are required.
         </p>
         <a href="/attendees-template.csv" className="mt-2 inline-block text-sm text-primary underline-offset-4 hover:underline">
           Download a template

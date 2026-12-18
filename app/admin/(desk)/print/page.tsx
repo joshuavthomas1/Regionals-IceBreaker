@@ -65,7 +65,7 @@ export default async function PrintPage() {
               <div className="min-w-0 flex-1">
                 <p className="font-display text-2xl leading-tight tracking-tight">{badge.name}</p>
                 {badge.church ? (
-                  <p className="mt-1 text-xs font-medium tracking-[0.16em] text-primary uppercase">{badge.church}</p>
+                  <p className="mt-1 text-sm leading-snug text-primary">{badge.church}</p>
                 ) : null}
               </div>
               <div className="flex shrink-0 flex-col items-center">

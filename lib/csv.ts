@@ -46,7 +46,7 @@ export function parseCsv(text: string): CsvParse {
     }
     const church = parseChurch(cells[churchIdx] ?? "");
     if (!church) {
-      errors.push(`Row ${i + 1} needs a church: DMTC, CMTC, or STMTC.`);
+      errors.push(`Row ${i + 1} needs a home parish from the registration list.`);
       continue;
     }
     rows.push({

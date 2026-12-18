@@ -4,19 +4,24 @@ export function ChurchProgressStrip({ churches }: { churches: ChurchProgress[] }
   if (churches.length === 0) return null;
 
   return (
-    <section aria-label="People met from each church" className="grid grid-cols-3 gap-2">
+    <section aria-label="People met from each church" className="flex flex-col gap-2">
       {churches.map((group) => (
-        <div key={group.church} className="rounded-2xl border border-border bg-card px-2 py-3 text-center">
-          <p className="text-[11px] font-medium tracking-[0.16em] text-primary uppercase">{group.church}</p>
+        <div
+          key={group.church}
+          className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card px-3 py-3"
+        >
+          <div className="min-w-0">
+            <p className="text-sm leading-snug font-medium">{group.church}</p>
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              {group.yours ? "excluding you" : `${group.headcount} ${group.headcount === 1 ? "attendee" : "attendees"}`}
+            </p>
+          </div>
           <p
-            className="mt-1 font-display text-3xl leading-none tracking-tight"
+            className="shrink-0 font-display text-3xl leading-none tracking-tight"
             aria-label={`${group.met} of ${group.pool} ${group.church} people to meet${group.yours ? ", excluding you" : ""}`}
           >
             {group.met}
             <span className="text-muted-foreground">/{group.pool}</span>
-          </p>
-          <p className="mt-1 text-[11px] text-muted-foreground">
-            {group.yours ? "excluding you" : `${group.headcount} ${group.headcount === 1 ? "attendee" : "attendees"}`}
           </p>
         </div>
       ))}
